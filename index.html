@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mercadito — Interactive Price Map</title>
+  <title>Mercadito — Price Comparison</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,13 +15,14 @@
       --ivory: #FCF9F2;
       --surface: #FFFFFF;
       --gold: #F4B63F;
-      --gold-dark: #C88A12;
+      --gold-bg: #FFF6DF;
+      --gold-dark: #9B6900;
       --ink: #161936;
       --muted: #646A85;
-      --border: rgba(31, 36, 75, 0.12);
-      --green: #16804A;
-      --green-bg: #E8F7EE;
-      --shadow: 0 10px 30px rgba(31, 36, 75, 0.16);
+      --border: rgba(31, 36, 75, 0.11);
+      --green: #157F49;
+      --green-bg: #E7F7EE;
+      --shadow: 0 8px 24px rgba(31, 36, 75, 0.08);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,45 +30,26 @@
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
+      min-height: 100%;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--ivory);
       color: var(--ink);
     }
 
-    #map {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-    }
-
-    /* Floating Top Overlay */
-    .top-bar {
-      position: fixed;
+    /* Sticky Top Header */
+    .header {
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
-      z-index: 500;
-      padding: 12px 12px 8px;
-      background: linear-gradient(180deg, rgba(252, 249, 242, 0.96) 72%, rgba(252, 249, 242, 0) 100%);
-      pointer-events: none;
-    }
-
-    .top-card {
-      max-width: 560px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.96);
+      z-index: 600;
+      background: rgba(252, 249, 242, 0.96);
       backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-      padding: 10px 12px;
-      pointer-events: auto;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
     }
 
-    .header-row {
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -78,7 +60,6 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      min-width: 0;
     }
 
     .brand-mark {
@@ -92,10 +73,9 @@
       font-weight: 800;
       font-size: 17px;
       flex-shrink: 0;
-      box-shadow: 0 3px 8px rgba(31, 36, 75, 0.25);
     }
 
-    .brand-text h1 {
+    .brand h1 {
       margin: 0;
       font-size: 15px;
       font-weight: 800;
@@ -107,378 +87,441 @@
       font-size: 12px;
       color: var(--muted);
       font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
     }
 
-    .savings-pill {
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #ECE8DF;
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--indigo);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Main Table View Container */
+    .main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    .demo-banner {
+      background: var(--gold-bg);
+      color: var(--gold-dark);
+      border: 1px solid rgba(244, 182, 63, 0.45);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* Summary Recommendation Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card.primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    .summary-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .summary-card.primary .summary-kicker {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .summary-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .summary-price {
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-meta {
+      font-size: 12px;
+      margin-top: 4px;
+      opacity: 0.82;
+    }
+
+    .save-badge {
+      display: inline-block;
       background: var(--green-bg);
       color: var(--green);
       font-size: 11px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .summary-cta {
+      display: inline-block;
+      margin-top: 10px;
+      text-decoration: none;
+      background: var(--gold);
+      color: var(--indigo);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    /* Comparison Table Card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-hint {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 340px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 36, 75, 0.07);
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: #F7F4EC;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--indigo);
       white-space: nowrap;
     }
 
-    .lang-toggle {
-      border: 1px solid var(--border);
-      background: var(--ivory);
-      color: var(--indigo);
-      font-weight: 700;
-      font-size: 11px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      flex-shrink: 0;
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      min-width: 126px;
+      max-width: 165px;
+      border-right: 1px solid rgba(31, 36, 75, 0.07);
     }
 
-    /* Interactive Item Selector Chips */
-    .chip-rail {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-top: 10px;
-      margin-top: 8px;
-      border-top: 1px solid rgba(31, 36, 75, 0.08);
-      scrollbar-width: none;
+    thead th:first-child {
+      background: #F7F4EC;
+      z-index: 3;
     }
-    .chip-rail::-webkit-scrollbar { display: none; }
+
+    .store-col-head {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .store-col-dist {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .item-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--indigo);
+      line-height: 1.2;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .price-cell-link {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-decoration: none;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--ivory);
+      border: 1.5px solid transparent;
+      color: var(--indigo);
+      min-width: 78px;
+      transition: transform 0.12s ease;
+    }
+
+    .price-cell-link:active { transform: scale(0.97); }
+
+    .price-cell-link.cheapest {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+    }
+
+    .cell-price {
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cell-product {
+      font-size: 10px;
+      color: var(--muted);
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .cell-promo {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: var(--gold);
+      color: var(--indigo);
+      padding: 1px 5px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
+
+    .cell-missing {
+      color: #B2B6C8;
+      font-weight: 700;
+      font-size: 13px;
+      padding-left: 8px;
+    }
+
+    tfoot td {
+      background: #F7F4EC;
+      font-weight: 800;
+      border-bottom: none;
+      border-top: 1.5px solid var(--border);
+    }
+
+    tfoot td:first-child {
+      background: #F7F4EC;
+      color: var(--indigo);
+      font-size: 12.5px;
+    }
+
+    .total-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .total-cov {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .dir-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--indigo-soft);
+      text-decoration: underline;
+    }
+
+    /* Split Mix Detail Card */
+    .split-list {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .split-list h3 {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-top: 1px solid rgba(31, 36, 75, 0.06);
+      font-size: 12.5px;
+    }
+
+    .split-row:first-of-type { border-top: none; }
+
+    .split-shop {
+      text-decoration: none;
+      background: var(--indigo);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Map View Container */
+    #map-view {
+      display: none;
+      position: fixed;
+      top: 57px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-chips-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 500;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      pointer-events: auto;
+    }
+    .map-chips-bar::-webkit-scrollbar { display: none; }
 
     .chip {
       border: 1.5px solid var(--border);
-      background: var(--ivory);
+      background: rgba(255, 255, 255, 0.96);
       color: var(--indigo);
       border-radius: 999px;
       padding: 6px 12px;
-      font-size: 12.5px;
+      font-family: inherit;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.16s ease;
-    }
-
-    .chip .chip-price {
-      font-size: 11px;
-      font-weight: 800;
-      opacity: 0.78;
+      box-shadow: 0 4px 12px rgba(31, 36, 75, 0.14);
     }
 
     .chip.active {
       background: var(--indigo);
       color: #FFFFFF;
       border-color: var(--indigo);
-      box-shadow: 0 4px 12px rgba(31, 36, 75, 0.24);
     }
 
-    .chip.active .chip-price {
-      color: var(--gold);
-      opacity: 1;
-    }
-
-    /* Custom Leaflet Price Pins */
-    .price-pin-wrapper {
-      background: transparent;
-      border: none;
-    }
+    .price-pin-wrapper { background: transparent; border: none; }
 
     .price-pin {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 999px;
       background: #FFFFFF;
       color: var(--indigo);
       border: 2px solid var(--indigo);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       white-space: nowrap;
       box-shadow: 0 6px 16px rgba(31, 36, 75, 0.24);
       transform: translate(-50%, -100%);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-      position: relative;
-    }
-
-    .price-pin::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: -7px;
-      transform: translateX(-50%);
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-top: 7px solid var(--indigo);
     }
 
     .price-pin.cheapest {
       background: var(--gold);
       color: var(--indigo);
-      border-color: var(--indigo);
-      box-shadow: 0 8px 22px rgba(244, 182, 63, 0.55);
-      z-index: 10;
-    }
-
-    .price-pin.selected {
-      transform: translate(-50%, -106%) scale(1.08);
-      background: var(--indigo);
-      color: #FFFFFF;
-      border-color: var(--gold);
-    }
-
-    .price-pin.selected.cheapest {
-      background: var(--indigo);
-      color: var(--gold);
-      border-color: var(--gold);
-    }
-
-    .price-pin.selected::after {
-      border-top-color: var(--gold);
-    }
-
-    .price-pin.unavailable {
-      opacity: 0.52;
-      border-style: dashed;
-    }
-
-    .pin-price {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Bottom Store Drawer */
-    .bottom-sheet {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 500;
-      padding: 0 12px 12px;
-      pointer-events: none;
-    }
-
-    .sheet-card {
-      max-width: 560px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: 0 -6px 32px rgba(31, 36, 75, 0.18);
-      padding: 12px 14px 14px;
-      pointer-events: auto;
-      max-height: 46vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .store-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .store-tabs::-webkit-scrollbar { display: none; }
-
-    .store-tab {
-      border: 1px solid var(--border);
-      background: var(--ivory);
-      color: var(--indigo);
-      border-radius: 11px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .store-tab.active {
-      background: var(--indigo);
-      color: #FFFFFF;
-      border-color: var(--indigo);
-    }
-
-    .store-tab .tab-badge {
-      background: var(--gold);
-      color: var(--indigo);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 6px;
-    }
-
-    .store-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .store-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--indigo);
-      margin: 0;
-    }
-
-    .store-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .store-total-box {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .store-total {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--indigo);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-    }
-
-    .store-rank {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--green);
-      margin-top: 2px;
-    }
-
-    .store-rank.more {
-      color: var(--muted);
-    }
-
-    .items-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin: 4px 0 10px;
-      padding-right: 2px;
-    }
-
-    .item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: var(--ivory);
-      border: 1.5px solid transparent;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .item-row.focused {
-      border-color: var(--gold);
-      background: #FFF9EB;
-    }
-
-    .item-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .item-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-sub {
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 1px;
-    }
-
-    .promo-tag {
-      background: var(--gold);
-      color: var(--indigo);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 6px;
-    }
-
-    .item-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .item-price {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--indigo);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .shop-btn {
-      text-decoration: none;
-      background: var(--indigo);
-      color: #FFFFFF;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 9px;
-      white-space: nowrap;
-    }
-
-    .actions-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      text-decoration: none;
-      background: var(--indigo);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
-      text-align: center;
-      padding: 10px 12px;
-      border-radius: 12px;
-    }
-
-    .btn-secondary {
-      text-decoration: none;
-      background: var(--ivory);
-      color: var(--indigo);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      padding: 10px 14px;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-
-    .demo-banner {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--gold-dark);
-      margin-top: 4px;
     }
 
     .loading-screen {
@@ -496,67 +539,66 @@
     }
 
     .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3.5px solid rgba(31, 36, 75, 0.15);
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(31, 36, 75, 0.15);
       border-top-color: var(--indigo);
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    .leaflet-control-zoom { margin-top: 128px !important; }
+    .leaflet-control-zoom { margin-top: 56px !important; }
   </style>
 </head>
 <body>
   <div id="loading" class="loading-screen">
     <div class="spinner"></div>
-    <div id="loading-text">Loading nearby store prices…</div>
+    <div>Loading prices…</div>
   </div>
 
-  <div id="map"></div>
-
-  <div class="top-bar">
-    <div class="top-card">
-      <div class="header-row">
-        <div class="brand">
-          <div class="brand-mark">M</div>
-          <div class="brand-text">
-            <h1>Mercadito</h1>
-            <div class="brand-sub">
-              <span id="zip-label">ZIP 33139</span>
-              <span id="savings-pill" class="savings-pill" style="display:none;"></span>
-            </div>
-          </div>
-        </div>
-        <button id="lang-btn" class="lang-toggle" type="button">ES</button>
-      </div>
-      <div id="demo-banner" class="demo-banner" style="display:none;"></div>
-      <div id="chip-rail" class="chip-rail"></div>
-    </div>
-  </div>
-
-  <div class="bottom-sheet">
-    <div class="sheet-card">
-      <div id="store-tabs" class="store-tabs"></div>
-      <div class="store-header">
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">M</div>
         <div>
-          <h2 id="store-title" class="store-title"></h2>
-          <div id="store-meta" class="store-meta"></div>
-        </div>
-        <div class="store-total-box">
-          <div id="store-total" class="store-total"></div>
-          <div id="store-rank" class="store-rank"></div>
+          <h1>Mercadito</h1>
+          <div id="zip-label" class="brand-sub">ZIP 33139</div>
         </div>
       </div>
-      <div id="items-list" class="items-list"></div>
-      <div class="actions-row">
-        <a id="primary-shop-btn" class="btn-primary" target="_blank" rel="noopener noreferrer"></a>
-        <a id="directions-btn" class="btn-secondary" target="_blank" rel="noopener noreferrer"></a>
+      <div class="header-controls">
+        <div class="view-toggle">
+          <button id="tab-table" class="view-btn active" type="button">📊 Table</button>
+          <button id="tab-map" class="view-btn" type="button">🗺️ Map</button>
+        </div>
+        <button id="lang-btn" class="lang-btn" type="button">ES</button>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main id="table-view" class="main">
+    <div id="demo-banner" class="demo-banner" style="display:none;"></div>
+    <section id="summary-grid" class="summary-grid"></section>
+    <section class="table-card">
+      <div class="table-hint">
+        <span id="table-hint-text"></span>
+        <span>🏆 = <span id="cheapest-legend"></span></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+          <tfoot id="table-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+    <section id="split-section" class="split-list" style="display:none;"></section>
+  </main>
+
+  <section id="map-view">
+    <div id="map-chips" class="map-chips-bar"></div>
+    <div id="map"></div>
+  </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
@@ -602,302 +644,341 @@
 
     const COPY = {
       en: {
-        allItems: "All Items",
-        saveUpTo: (v) => `Save up to $${v.toFixed(2)}`,
-        lowest: "Cheapest option",
-        more: (v) => `+$${v.toFixed(2)} more`,
-        notCarried: "Not carried",
-        shopItem: "Shop →",
+        tabTable: "📊 Table",
+        tabMap: "🗺️ Map",
+        bestOneStop: "Best 1-Stop Store",
+        cheapestSplit: "Cheapest Split Mix",
+        itemsMatched: (n, t) => `${n} of ${t} items found`,
+        saveVsOneStop: (v) => `Save $${v.toFixed(2)} vs 1-stop`,
+        coversMore: (n, t) => `Covers ${n}/${t} items across stores`,
         shopStore: (c) => `Shop ${c} →`,
+        itemCol: "Item",
+        totalCol: "Matched Total",
+        tapHint: "Tap any price to open it in that store's cart",
+        cheapest: "Cheapest",
+        allItems: "All Items",
         directions: "Directions",
-        miAway: (d) => `${d} mi away`,
-        demoNotice: "Interactive demo preview — send any grocery list on WhatsApp for your own live map!",
-        itemsCount: (n, t) => `${n}/${t} items`,
+        miAway: (d) => `${d} mi`,
+        splitHeading: "⚡ Cheapest way to buy each item:",
+        shopBtn: "Shop →",
+        notFound: "Not found nearby",
+        demoNotice: "Demo preview — text any grocery list to Mercadito on WhatsApp for your own live comparison.",
       },
       es: {
-        allItems: "Todo",
-        saveUpTo: (v) => `Ahorra hasta $${v.toFixed(2)}`,
-        lowest: "Más barato",
-        more: (v) => `+$${v.toFixed(2)} más`,
-        notCarried: "No disponible",
-        shopItem: "Ver →",
+        tabTable: "📊 Tabla",
+        tabMap: "🗺️ Mapa",
+        bestOneStop: "Mejor en 1 Tienda",
+        cheapestSplit: "Plan Más Barato (Mix)",
+        itemsMatched: (n, t) => `${n} de ${t} productos encontrados`,
+        saveVsOneStop: (v) => `Ahorras $${v.toFixed(2)} vs 1 tienda`,
+        coversMore: (n, t) => `Cubre ${n}/${t} productos combinando tiendas`,
         shopStore: (c) => `Comprar en ${c} →`,
+        itemCol: "Producto",
+        totalCol: "Total",
+        tapHint: "Toca cualquier precio para abrirlo en el carrito",
+        cheapest: "Más barato",
+        allItems: "Todo",
         directions: "Cómo llegar",
-        miAway: (d) => `a ${d} mi`,
-        demoNotice: "Vista previa interactiva — envía tu lista en WhatsApp para ver tu propio mapa.",
-        itemsCount: (n, t) => `${n}/${t} productos`,
+        miAway: (d) => `${d} mi`,
+        splitHeading: "⚡ Dónde comprar cada producto más barato:",
+        shopBtn: "Ver →",
+        notFound: "Sin precio cercano",
+        demoNotice: "Vista previa — envía tu lista a Mercadito en WhatsApp para ver tu comparación en vivo.",
       }
     };
 
     let state = {
       data: null,
       lang: "en",
-      selectedQuery: "__all__",
-      selectedStoreIdx: 0,
+      view: "table",
+      mapQuery: "__all__",
       map: null,
       markers: [],
     };
 
     function titleCase(s) {
-      return s.replace(/\b\w/g, (c) => c.toUpperCase());
+      return String(s || "").replace(/\b\w/g, (c) => c.toUpperCase());
     }
 
-    function getStoreValueForSelection(basket, query) {
-      if (query === "__all__") {
-        return { price: Number(basket.total), available: basket.items.length > 0, item: null };
-      }
-      const found = basket.items.find((it) => it.query.toLowerCase() === query.toLowerCase());
-      if (!found) return { price: null, available: false, item: null };
-      return { price: Number(found.price), available: true, item: found };
-    }
-
-    function computeRanking() {
-      const baskets = state.data.baskets;
-      const entries = baskets.map((b, idx) => ({
-        idx,
-        basket: b,
-        ...getStoreValueForSelection(b, state.selectedQuery),
-      }));
-      const available = entries.filter((e) => e.available && e.price != null);
-      available.sort((a, b) => a.price - b.price);
-      const minPrice = available.length ? available[0].price : null;
-      const maxPrice = available.length ? available[available.length - 1].price : null;
-      const cheapestIdx = available.length ? available[0].idx : 0;
-      return { entries, minPrice, maxPrice, cheapestIdx };
-    }
-
-    function renderChips() {
-      const rail = document.getElementById("chip-rail");
-      const t = COPY[state.lang];
+    function computeModel() {
       const queries = state.data.queries || [];
+      // Sort stores by coverage DESC, then total ASC (true apples-to-apples primary ranking!)
+      const stores = [...(state.data.baskets || [])].sort(
+        (a, b) => b.items.length - a.items.length || Number(a.total) - Number(b.total),
+      );
+      const bestOneStop = stores[0] || null;
 
-      const chips = [];
-      // "All Items" chip (always shown if >1 item, or as the sole chip)
-      const allMin = Math.min(...state.data.baskets.map((b) => Number(b.total)));
-      chips.push({
-        key: "__all__",
-        label: queries.length > 1 ? `${t.allItems} (${queries.length})` : titleCase(queries[0] || t.allItems),
-        price: `$${allMin.toFixed(2)}`,
+      // Per-item cheapest offer across all stores
+      const perItem = queries.map((q) => {
+        const offers = stores
+          .map((s) => {
+            const it = s.items.find((x) => x.query.toLowerCase() === q.toLowerCase());
+            return it ? { store: s, item: it, price: Number(it.price) } : null;
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.price - b.price);
+        return { query: q, offers, best: offers[0] || null };
       });
 
-      if (queries.length > 1) {
-        for (const q of queries) {
-          const prices = state.data.baskets
-            .map((b) => getStoreValueForSelection(b, q).price)
-            .filter((p) => p != null);
-          const bestP = prices.length ? `$${Math.min(...prices).toFixed(2)}` : "—";
-          chips.push({ key: q, label: titleCase(q), price: bestP });
-        }
-      }
+      const foundItems = perItem.filter((r) => r.best);
+      const splitTotal = Math.round(foundItems.reduce((acc, r) => acc + r.best.price, 0) * 100) / 100;
+      const splitStoreNames = new Set(foundItems.map((r) => r.best.store.chain_name));
+      const sameCoverageSaves =
+        bestOneStop && foundItems.length === bestOneStop.items.length && splitStoreNames.size > 1
+          ? Math.round((Number(bestOneStop.total) - splitTotal) * 100) / 100
+          : 0;
+      const coversMoreStores = bestOneStop && foundItems.length > bestOneStop.items.length;
 
-      rail.innerHTML = "";
-      for (const ch of chips) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip" + (state.selectedQuery === ch.key ? " active" : "");
-        btn.innerHTML = `<span>${ch.label}</span><span class="chip-price">${ch.price}</span>`;
-        btn.onclick = () => {
-          state.selectedQuery = ch.key;
-          const { cheapestIdx } = computeRanking();
-          state.selectedStoreIdx = cheapestIdx;
-          renderAll();
-        };
-        rail.appendChild(btn);
-      }
+      return { queries, stores, bestOneStop, perItem, foundItems, splitTotal, splitStoreNames, sameCoverageSaves, coversMoreStores };
     }
 
-    function renderMarkers() {
-      for (const m of state.markers) m.remove();
-      state.markers = [];
-
-      const { entries, cheapestIdx } = computeRanking();
-      for (const e of entries) {
-        if (e.basket.lat == null || e.basket.lon == null) continue;
-        const isCheapest = e.idx === cheapestIdx && e.available;
-        const isSelected = e.idx === state.selectedStoreIdx;
-        const priceText = e.available ? `$${e.price.toFixed(2)}` : "N/A";
-        const trophy = isCheapest ? "🏆 " : "";
-
-        const cls = [
-          "price-pin",
-          isCheapest ? "cheapest" : "",
-          isSelected ? "selected" : "",
-          !e.available ? "unavailable" : "",
-        ].filter(Boolean).join(" ");
-
-        const icon = L.divIcon({
-          className: "price-pin-wrapper",
-          html: `<div class="${cls}"><span>${trophy}${e.basket.chain_name}</span><span class="pin-price">${priceText}</span></div>`,
-          iconSize: [0, 0],
-        });
-
-        const marker = L.marker([e.basket.lat, e.basket.lon], {
-          icon,
-          zIndexOffset: isSelected ? 1000 : isCheapest ? 500 : 100,
-        }).addTo(state.map);
-
-        marker.on("click", () => {
-          state.selectedStoreIdx = e.idx;
-          renderAll(false);
-        });
-        state.markers.push(marker);
-      }
-    }
-
-    function renderDrawer() {
+    function renderTable() {
       const t = COPY[state.lang];
-      const { entries, minPrice, maxPrice, cheapestIdx } = computeRanking();
-      const selected = entries[state.selectedStoreIdx] || entries[0];
-      const b = selected.basket;
+      const m = computeModel();
 
-      // Savings pill in top bar
-      const savingsPill = document.getElementById("savings-pill");
-      if (minPrice != null && maxPrice != null && maxPrice - minPrice >= 0.05) {
-        savingsPill.textContent = t.saveUpTo(maxPrice - minPrice);
-        savingsPill.style.display = "inline-block";
-      } else {
-        savingsPill.style.display = "none";
-      }
-
-      // Store switcher tabs
-      const tabsEl = document.getElementById("store-tabs");
-      tabsEl.innerHTML = "";
-      for (const e of entries) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "store-tab" + (e.idx === state.selectedStoreIdx ? " active" : "");
-        const badge = e.idx === cheapestIdx && e.available ? `<span class="tab-badge">★</span>` : "";
-        const priceLabel = e.available ? `$${e.price.toFixed(2)}` : "—";
-        btn.innerHTML = `${badge}<span>${e.basket.chain_name}</span><span>${priceLabel}</span>`;
-        btn.onclick = () => {
-          state.selectedStoreIdx = e.idx;
-          renderAll(false);
-          if (e.basket.lat != null && e.basket.lon != null) {
-            state.map.panTo([e.basket.lat, e.basket.lon], { animate: true });
-          }
-        };
-        tabsEl.appendChild(btn);
-      }
-
-      document.getElementById("store-title").textContent = b.store_name || b.chain_name;
-      const metaParts = [];
-      if (b.distance_miles != null && b.distance_miles >= 0.1) metaParts.push(t.miAway(b.distance_miles));
-      if (b.address) metaParts.push(b.address);
-      document.getElementById("store-meta").textContent = metaParts.join(" · ");
-
-      document.getElementById("store-total").textContent = selected.available
-        ? `$${selected.price.toFixed(2)}`
-        : t.notCarried;
-
-      const rankEl = document.getElementById("store-rank");
-      if (!selected.available) {
-        rankEl.textContent = "";
-        rankEl.className = "store-rank more";
-      } else if (minPrice != null && selected.price <= minPrice + 0.001) {
-        rankEl.textContent = `🏆 ${t.lowest}`;
-        rankEl.className = "store-rank";
-      } else if (minPrice != null) {
-        rankEl.textContent = t.more(selected.price - minPrice);
-        rankEl.className = "store-rank more";
-      }
-
-      // Item rows
-      const listEl = document.getElementById("items-list");
-      listEl.innerHTML = "";
-      for (const it of b.items) {
-        const focused = state.selectedQuery !== "__all__" && it.query.toLowerCase() === state.selectedQuery.toLowerCase();
-        const row = document.createElement("div");
-        row.className = "item-row" + (focused ? " focused" : "");
-        const qtyTag = it.qty > 1 ? ` ×${it.qty}` : "";
-        const promoHtml = it.promo ? `<span class="promo-tag">${it.promo}</span>` : "";
-        row.innerHTML = `
-          <div class="item-info">
-            <div class="item-name">${it.name}${qtyTag}</div>
-            <div class="item-sub"><span>${titleCase(it.query)}</span>${promoHtml}</div>
-          </div>
-          <div class="item-right">
-            <span class="item-price">$${Number(it.price).toFixed(2)}</span>
-            <a class="shop-btn" href="${it.url}" target="_blank" rel="noopener noreferrer">${t.shopItem}</a>
-          </div>
-        `;
-        listEl.appendChild(row);
-      }
-
-      // Primary Shop button (focused item if single chip selected, else first item / store search)
-      const focusedItem = selected.item || b.items[0];
-      const primaryBtn = document.getElementById("primary-shop-btn");
-      primaryBtn.textContent = t.shopStore(b.chain_name);
-      primaryBtn.href = focusedItem ? focusedItem.url : "https://www.instacart.com/";
-
-      const dirBtn = document.getElementById("directions-btn");
-      dirBtn.textContent = t.directions;
-      dirBtn.href = b.lat != null && b.lon != null
-        ? `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}`
-        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.store_name)}`;
-    }
-
-    function renderAll(fitBounds = false) {
       document.getElementById("zip-label").textContent = `ZIP ${state.data.zip_code}`;
+      document.getElementById("tab-table").textContent = t.tabTable;
+      document.getElementById("tab-map").textContent = t.tabMap;
       document.getElementById("lang-btn").textContent = state.lang === "en" ? "ES" : "EN";
+      document.getElementById("table-hint-text").textContent = t.tapHint;
+      document.getElementById("cheapest-legend").textContent = t.cheapest;
 
       const demoBanner = document.getElementById("demo-banner");
       if (state.data.demo) {
-        demoBanner.textContent = COPY[state.lang].demoNotice;
+        demoBanner.textContent = t.demoNotice;
         demoBanner.style.display = "block";
       } else {
         demoBanner.style.display = "none";
       }
 
-      renderChips();
-      renderMarkers();
-      renderDrawer();
+      // Summary cards
+      const summaryEl = document.getElementById("summary-grid");
+      summaryEl.innerHTML = "";
+      if (m.bestOneStop) {
+        const b = m.bestOneStop;
+        const firstUrl = b.items[0]?.url || "https://www.instacart.com/";
+        const dist = b.distance_miles >= 0.1 ? ` · ${t.miAway(b.distance_miles)}` : "";
+        const card = document.createElement("div");
+        card.className = "summary-card primary";
+        card.innerHTML = `
+          <div class="summary-kicker">🏪 ${t.bestOneStop}</div>
+          <div class="summary-row">
+            <div class="summary-title">${b.chain_name}</div>
+            <div class="summary-price">$${Number(b.total).toFixed(2)}</div>
+          </div>
+          <div class="summary-meta">${t.itemsMatched(b.items.length, m.queries.length)}${dist}</div>
+          <a class="summary-cta" href="${firstUrl}" target="_blank" rel="noopener noreferrer">${t.shopStore(b.chain_name)}</a>
+        `;
+        summaryEl.appendChild(card);
+      }
 
-      if (fitBounds && state.markers.length > 0) {
-        const coords = state.data.baskets
-          .filter((b) => b.lat != null && b.lon != null)
-          .map((b) => [b.lat, b.lon]);
+      if (m.sameCoverageSaves >= 0.25 || m.coversMoreStores) {
+        const card = document.createElement("div");
+        card.className = "summary-card";
+        const badgeText = m.sameCoverageSaves >= 0.25
+          ? t.saveVsOneStop(m.sameCoverageSaves)
+          : t.coversMore(m.foundItems.length, m.queries.length);
+        card.innerHTML = `
+          <div class="summary-kicker">⚡ ${t.cheapestSplit}</div>
+          <div class="summary-row">
+            <div class="summary-title">${Array.from(m.splitStoreNames).join(" + ")}</div>
+            <div class="summary-price">$${m.splitTotal.toFixed(2)}</div>
+          </div>
+          <div class="save-badge">${badgeText}</div>
+        `;
+        summaryEl.appendChild(card);
+      }
+
+      // Table Header
+      const headEl = document.getElementById("table-head");
+      headEl.innerHTML = `
+        <tr>
+          <th>${t.itemCol}</th>
+          ${m.stores.map((s) => `
+            <th>
+              <div class="store-col-head">
+                <span>${s.chain_name}</span>
+                ${s.distance_miles >= 0.1 ? `<span class="store-col-dist">${t.miAway(s.distance_miles)}</span>` : ""}
+              </div>
+            </th>
+          `).join("")}
+        </tr>
+      `;
+
+      // Table Body
+      const bodyEl = document.getElementById("table-body");
+      bodyEl.innerHTML = m.perItem.map((row) => {
+        const minPrice = row.best ? row.best.price : null;
+        return `
+          <tr>
+            <td>
+              <div class="item-label">${titleCase(row.query)}</div>
+              ${!row.best ? `<div class="item-sub">${t.notFound}</div>` : ""}
+            </td>
+            ${m.stores.map((s) => {
+              const found = row.offers.find((o) => o.store === s);
+              if (!found) return `<td><span class="cell-missing">—</span></td>`;
+              const isBest = minPrice != null && found.price <= minPrice + 0.001;
+              const qtyTag = found.item.qty > 1 ? ` ×${found.item.qty}` : "";
+              return `
+                <td>
+                  <a class="price-cell-link ${isBest ? "cheapest" : ""}" href="${found.item.url}" target="_blank" rel="noopener noreferrer">
+                    <span class="cell-price">${isBest ? "🏆 " : ""}$${found.price.toFixed(2)}</span>
+                    <span class="cell-product">${found.item.name}${qtyTag}</span>
+                    ${found.item.promo ? `<span class="cell-promo">${found.item.promo}</span>` : ""}
+                  </a>
+                </td>
+              `;
+            }).join("")}
+          </tr>
+        `;
+      }).join("");
+
+      // Table Footer (Matched totals + coverage + directions)
+      const footEl = document.getElementById("table-foot");
+      footEl.innerHTML = `
+        <tr>
+          <td>${t.totalCol}</td>
+          ${m.stores.map((s) => {
+            const dirUrl = s.lat != null && s.lon != null
+              ? `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`
+              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.store_name || s.chain_name)}`;
+            return `
+              <td>
+                <div class="total-val">$${Number(s.total).toFixed(2)}</div>
+                <div class="total-cov">${s.items.length}/${m.queries.length}</div>
+                <a class="dir-link" href="${dirUrl}" target="_blank" rel="noopener noreferrer">${t.directions}</a>
+              </td>
+            `;
+          }).join("")}
+        </tr>
+      `;
+
+      // Cheapest-per-item quick cart list
+      const splitSec = document.getElementById("split-section");
+      if (m.foundItems.length > 0) {
+        splitSec.style.display = "block";
+        splitSec.innerHTML = `
+          <h3>${t.splitHeading}</h3>
+          ${m.foundItems.map((r) => `
+            <div class="split-row">
+              <div>
+                <strong>${titleCase(r.query)}</strong> · ${r.best.store.chain_name}
+                <div class="item-sub">${r.best.item.name}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <strong>$${r.best.price.toFixed(2)}</strong>
+                <a class="split-shop" href="${r.best.item.url}" target="_blank" rel="noopener noreferrer">${t.shopBtn}</a>
+              </div>
+            </div>
+          `).join("")}
+        `;
+      } else {
+        splitSec.style.display = "none";
+      }
+    }
+
+    function renderMap() {
+      const t = COPY[state.lang];
+      const m = computeModel();
+
+      if (!state.map) {
+        const center = state.data.center || [25.7826, -80.1341];
+        state.map = L.map("map", { zoomControl: true, attributionControl: true }).setView(center, 12);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap",
+        }).addTo(state.map);
+      }
+
+      // Item filter chips on map
+      const chipsEl = document.getElementById("map-chips");
+      chipsEl.innerHTML = "";
+      const chipDefs = [{ key: "__all__", label: t.allItems }, ...m.queries.map((q) => ({ key: q, label: titleCase(q) }))];
+      for (const ch of chipDefs) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (state.mapQuery === ch.key ? " active" : "");
+        btn.textContent = ch.label;
+        btn.onclick = () => {
+          state.mapQuery = ch.key;
+          renderMap();
+        };
+        chipsEl.appendChild(btn);
+      }
+
+      for (const mk of state.markers) mk.remove();
+      state.markers = [];
+
+      // Rank stores fairly (for All Items: max coverage first, then lowest total; for single item: lowest item price)
+      const ranked = m.stores.map((s) => {
+        if (state.mapQuery === "__all__") {
+          return { store: s, price: Number(s.total), cov: s.items.length, available: s.items.length > 0 };
+        }
+        const it = s.items.find((x) => x.query.toLowerCase() === state.mapQuery.toLowerCase());
+        return { store: s, price: it ? Number(it.price) : null, cov: it ? 1 : 0, available: Boolean(it) };
+      });
+      const avail = ranked.filter((r) => r.available).sort((a, b) => b.cov - a.cov || a.price - b.price);
+      const winnerStore = avail[0]?.store || null;
+
+      const coords = [];
+      for (const r of ranked) {
+        if (r.store.lat == null || r.store.lon == null || !r.available) continue;
+        coords.push([r.store.lat, r.store.lon]);
+        const isWin = r.store === winnerStore;
+        const covTag = state.mapQuery === "__all__" && m.queries.length > 1 ? ` (${r.cov}/${m.queries.length})` : "";
+        const icon = L.divIcon({
+          className: "price-pin-wrapper",
+          html: `<div class="price-pin ${isWin ? "cheapest" : ""}">${isWin ? "🏆 " : ""}${r.store.chain_name} $${r.price.toFixed(2)}${covTag}</div>`,
+          iconSize: [0, 0],
+        });
+        const marker = L.marker([r.store.lat, r.store.lon], { icon, zIndexOffset: isWin ? 500 : 100 }).addTo(state.map);
+        state.markers.push(marker);
+      }
+
+      setTimeout(() => {
+        state.map.invalidateSize();
         if (coords.length > 1) {
-          state.map.fitBounds(coords, { paddingTopLeft: [40, 145], paddingBottomRight: [40, 290], maxZoom: 14 });
+          state.map.fitBounds(coords, { padding: [60, 60], maxZoom: 14 });
         } else if (coords.length === 1) {
           state.map.setView(coords[0], 13);
         }
-      }
+      }, 60);
+    }
+
+    function setView(v) {
+      state.view = v;
+      document.getElementById("tab-table").classList.toggle("active", v === "table");
+      document.getElementById("tab-map").classList.toggle("active", v === "map");
+      document.getElementById("table-view").style.display = v === "table" ? "block" : "none";
+      document.getElementById("map-view").style.display = v === "map" ? "block" : "none";
+      if (v === "map") renderMap();
     }
 
     async function init() {
       const params = new URLSearchParams(window.location.search);
       const mapId = params.get("id");
-
       let data = DEMO_DATA;
       if (mapId) {
         try {
           const resp = await fetch(`${API_BASE}?map=${encodeURIComponent(mapId)}`);
-          if (resp.ok) {
-            data = await resp.json();
-          }
+          if (resp.ok) data = await resp.json();
         } catch (err) {
-          console.error("Failed to fetch map snapshot:", err);
+          console.error("Failed to fetch snapshot:", err);
         }
       }
-
       state.data = data;
       state.lang = data.lang === "es" ? "es" : "en";
 
-      const center = data.center || [25.7826, -80.1341];
-      state.map = L.map("map", { zoomControl: true, attributionControl: true }).setView(center, 12);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap",
-      }).addTo(state.map);
-
+      document.getElementById("tab-table").onclick = () => setView("table");
+      document.getElementById("tab-map").onclick = () => setView("map");
       document.getElementById("lang-btn").onclick = () => {
         state.lang = state.lang === "en" ? "es" : "en";
-        renderAll(false);
+        renderTable();
+        if (state.view === "map") renderMap();
       };
 
-      const { cheapestIdx } = computeRanking();
-      state.selectedStoreIdx = cheapestIdx;
-      renderAll(true);
+      renderTable();
       document.getElementById("loading").style.display = "none";
     }
 
