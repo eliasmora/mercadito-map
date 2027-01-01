@@ -756,7 +756,10 @@
       summaryEl.innerHTML = "";
       if (m.bestOneStop) {
         const b = m.bestOneStop;
-        const firstUrl = b.items[0]?.url || "https://www.instacart.com/";
+        const firstUrl = b.checkout_url || b.items[0]?.url || "https://www.instacart.com/";
+        const ctaLabel = b.checkout_url
+          ? (state.lang === "es" ? `Agregar ${b.items.length} al carrito →` : `Add All ${b.items.length} to Cart →`)
+          : t.shopStore(b.chain_name);
         const dist = b.distance_miles >= 0.1 ? ` · ${t.miAway(b.distance_miles)}` : "";
         const card = document.createElement("div");
         card.className = "summary-card primary";
@@ -767,7 +770,7 @@
             <div class="summary-price">$${Number(b.total).toFixed(2)}</div>
           </div>
           <div class="summary-meta">${t.itemsMatched(b.items.length, m.queries.length)}${dist}</div>
-          <a class="summary-cta" href="${firstUrl}" target="_blank" rel="noopener noreferrer">${t.shopStore(b.chain_name)}</a>
+          <a class="summary-cta" href="${firstUrl}" target="_blank" rel="noopener noreferrer">${ctaLabel}</a>
         `;
         summaryEl.appendChild(card);
       }
